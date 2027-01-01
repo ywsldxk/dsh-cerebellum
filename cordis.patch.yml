@@ -1,0 +1,58 @@
+# 0.8.1 融合记忆代理（cache-fork 复用主请求档位和前缀 + tail-handoff + 官方压缩前 Markdown 备忘）。
+# 默认不启用任何对话；在目标对话中运行 /ctxpack on 才会开启。
+- insert:
+    - id: incremental-context-compress
+      name: dsh-incremental-context-compress
+      config:
+        enabledByDefault: false
+        injectMode: tail-handoff
+        injectIntoCompaction: true
+        handoffWarmupRatio: 0.72
+        handoffInjectRatio: 0.88
+        handoffRefreshMinRatioDelta: 0.12
+        pressureFallbackWindowTokens: 0
+        selectionMode: selective
+        protectInitialPrompt: true
+        ledgerLanguage: auto
+        backgroundMode: cache-fork
+        # Standalone background effort. A prefix replay keeps the main request's effort.
+        backgroundReasoningEffort: none
+        backgroundMaxTokens: 32768
+        backgroundTwoPass: false
+        recentMessages: 8
+        minNewMessages: 16
+        minNewCharsWithMsgs: 16000
+        minNewChars: 60000
+        epochCommitChars: 48000
+        epochMinIntervalMessages: 16
+        roiMaxRatio: 0.50
+        maxCharsPerMessage: 6000
+        maxInputChars: 80000
+        summaryMaxChars: 16000
+        summaryMaxTokens: 16384
+        timeoutMs: 180000
+        projectIndexEnabled: true
+        skipSingleSessionProject: true
+        projectRoot: ''
+        projectIndexRefreshMs: 300000
+        projectIndexMaxSessions: 300
+        projectIndexConcurrency: 2
+        projectMaxPeerCandidates: 4
+        projectSessionInputChars: 40000
+        projectSessionMaxTokens: 2048
+        projectSessionMaxChars: 1200
+        projectIndexInputChars: 360000
+        projectIndexMaxTokens: 8192
+        projectIndexMaxChars: 12000
+        projectIndexTimeoutMs: 120000
+        memoryFocusEnabled: true
+        memoryPlanMaxTokens: 4096
+        memoryMaxNodes: 16
+        memoryNodeMaxChars: 280
+        memoryPromptMaxChars: 6000
+        memoryMainFocusMaxChars: 4800
+        memoryEvidenceMaxChars: 12000
+        memoryEvidenceMessageChars: 2500
+        memoryEvidenceMaxMessages: 6
+        toolFailureRecall: true
+        toolFailureCooldownMs: 180000

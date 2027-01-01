@@ -1,0 +1,74 @@
+{
+  "name": "dsh-incremental-context-compress",
+  "version": "0.8.1",
+  "private": true,
+  "description": "Hippocampus (海马体): cache-friendly background memory, tail-handoff, and context compression plugin for DeepSeek Harness (DSH). Keeps the main prefix intact during normal turns, injects pure-Markdown memory notes before official compaction, tracks task dependencies and causal recall, and adds a compact Web UI switch.",
+  "author": "ywsldxk",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ywsldxk/dsh-hippocampus.git"
+  },
+  "homepage": "https://github.com/ywsldxk/dsh-hippocampus#readme",
+  "bugs": {
+    "url": "https://github.com/ywsldxk/dsh-hippocampus/issues"
+  },
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "client.js",
+    "lib",
+    "cordis.patch.yml",
+    "locale",
+    "icon.svg",
+    "README.md",
+    "README.zh.md",
+    "docs",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "dsh-bundle",
+    "deepseek",
+    "deepseek-harness",
+    "hippocampus",
+    "context-compression",
+    "context-management",
+    "prompt-caching",
+    "kv-cache",
+    "cache-fork",
+    "tail-handoff",
+    "agent-memory",
+    "task-memory",
+    "long-context",
+    "project-index"
+  ],
+  "engines": {
+    "node": ">=20",
+    "dsh": "^0.3.0-rc.4 || ^0.4.0-rc.1 || ^0.4.1-alpha.1"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-commands"
+      ]
+    }
+  },
+  "license": "MIT"
+}
