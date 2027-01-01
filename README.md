@@ -1,4 +1,4 @@
-# Cerebellum (`dsh-incremental-context-compress`)
+# DSH Cerebellum (小脑)
 
 A cache-friendly background memory, context compression, and agent memory plugin for long-context tasks in DeepSeek Harness (DSH), built around prompt caching (`tail-handoff` + `cache-fork`). Version `0.8.1`, MIT, zero third-party runtime dependencies.
 

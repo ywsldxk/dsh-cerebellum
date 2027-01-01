@@ -1,4 +1,4 @@
-# 小脑 · Cerebellum
+# DSH Cerebellum（小脑）
 
 给 DeepSeek Harness（DSH）做的长任务后台记忆、上下文压缩与提示词缓存优化插件。包名 `dsh-incremental-context-compress`，`0.8.1`，MIT，零第三方依赖。
 
