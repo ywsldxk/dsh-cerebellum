@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DSH Cerebellum（小脑）— DeepSeek Harness 缓存友好后台记忆与增量压缩插件</title>
+  <meta name="description" content="DSH Cerebellum（小脑）是面向 DeepSeek Harness（DSH）长上下文任务的可选后台记忆与增量上下文压缩插件（非官方，MIT，零第三方依赖）。平时零改写前缀保 KV 缓存，后台 cache-fork 命中 99.76%，压缩前注入纯 Markdown 记忆备忘。" />
+  <meta name="keywords" content="DSH Cerebellum, 小脑插件, DeepSeek Harness, DSH plugin, context compression, prompt caching, cache-fork, tail-handoff, long-context, agent memory, 上下文压缩" />
+  <link rel="canonical" href="https://ywsldxk.github.io/dsh-cerebellum/" />
+
+  <!-- Open Graph / Twitter Card -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="DSH Cerebellum（小脑）— 缓存友好记忆与上下文压缩插件" />
+  <meta property="og:description" content="TB4.1 最长 24 题实测（DeepSeek-V4.1-Flash-1214）：通过率 12/24→13/24，总耗时 -17.0%，总 Token -7.0%，后台 cache-fork 命中 99.76%。MIT，默认关闭。" />
+  <meta property="og:url" content="https://ywsldxk.github.io/dsh-cerebellum/" />
+  <meta property="og:image" content="https://ywsldxk.github.io/dsh-cerebellum/benchmarks/tb41-comparison.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="DSH Cerebellum（小脑）" />
+  <meta name="twitter:description" content="Cache-friendly background memory, tail-handoff, and context compression plugin for DeepSeek Harness (DSH)." />
+  <meta name="twitter:image" content="https://ywsldxk.github.io/dsh-cerebellum/benchmarks/tb41-comparison.png" />
+
+  <!-- Search Engine Verification (fill in when verifying in GSC / Bing Webmaster Tools) -->
+  <!-- <meta name="google-site-verification" content="YOUR_GOOGLE_CODE" /> -->
+  <!-- <meta name="msvalidate.01" content="YOUR_BING_CODE" /> -->
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareSourceCode",
+    "name": "DSH Cerebellum (小脑)",
+    "alternateName": ["dsh-cerebellum", "dsh-incremental-context-compress"],
+    "description": "Cache-friendly background memory, tail-handoff, and context compression plugin for DeepSeek Harness (DSH).",
+    "codeRepository": "https://github.com/ywsldxk/dsh-cerebellum",
+    "url": "https://ywsldxk.github.io/dsh-cerebellum/",
+    "license": "https://opensource.org/licenses/MIT",
+    "programmingLanguage": "JavaScript",
+    "version": "0.8.1",
+    "author": {
+      "@type": "Person",
+      "name": "ywsldxk",
+      "url": "https://github.com/ywsldxk"
+    }
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f5f8fe;
+      --surface-strong: #eaf1ff;
+      --border: #dde6f4;
+      --text: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --accent: #2563eb;
+      --accent-dark: #1d4ed8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", "Microsoft YaHei UI", "PingFang SC", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+    header {
+      padding: 22px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--surface-strong);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .nav-links {
+      display: flex;
+      gap: 18px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+    }
+    .nav-links a:hover { color: var(--accent); }
+
+    .hero {
+      padding: 64px 0 42px;
+      text-align: center;
+    }
+    .hero h1 {
+      font-size: clamp(32px, 5vw, 48px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.18;
+      margin-bottom: 16px;
+    }
+    .hero p.lead {
+      font-size: 18px;
+      color: var(--muted);
+      max-width: 720px;
+      margin: 0 auto 28px;
+    }
+    .cta-row {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 11px 22px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--accent-dark); }
+    .btn-ghost {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { background: var(--surface-strong); }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin: 38px 0 18px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 14px;
+      text-align: center;
+    }
+    .kpi .num {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--accent-dark);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+    .kpi .lbl {
+      font-size: 13px;
+      color: var(--subtle);
+      margin-top: 4px;
+    }
+
+    section {
+      padding: 40px 0;
+      border-top: 1px solid var(--border);
+    }
+    section h2 {
+      font-size: 26px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      letter-spacing: -0.01em;
+    }
+    section p.sub {
+      color: var(--muted);
+      font-size: 15px;
+      margin-bottom: 22px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    .card h3 {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+    .card p {
+      font-size: 14.5px;
+      color: var(--muted);
+    }
+
+    .chart-box {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      background: #fff;
+      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.04);
+    }
+    .chart-box img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .caption {
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--subtle);
+    }
+
+    .code-box {
+      position: relative;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 12px;
+      padding: 16px 86px 16px 18px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(255,255,255,0.08);
+      color: #f8fafc;
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: rgba(255,255,255,0.16); }
+
+    .meta-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 22px;
+      margin-top: 18px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    footer {
+      padding: 28px 0 46px;
+      border-top: 1px solid var(--border);
+      font-size: 13.5px;
+      color: var(--subtle);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    footer a { color: var(--muted); text-decoration: none; }
+    footer a:hover { color: var(--accent); }
+
+    @media (max-width: 760px) {
+      .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: 1fr; }
+      .hero { padding: 44px 0 28px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="./">
+        <span>DSH Cerebellum（小脑）</span>
+        <span class="badge">v0.8.1</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#how">工作原理</a>
+        <a href="#bench">实测数据</a>
+        <a href="#install">安装</a>
+        <a href="https://github.com/ywsldxk/dsh-cerebellum">GitHub</a>
+        <a href="https://github.com/ywsldxk/dsh-cerebellum/blob/main/README.md">English</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero" style="border-top:none;">
+      <h1>DSH Cerebellum（小脑）</h1>
+      <p class="lead">
+        面向 <strong>DeepSeek Harness（DSH）</strong> 长上下文任务的缓存友好后台记忆与增量上下文压缩插件。<br />
+        平时不改写主对话前缀以保 KV 缓存；临压时通过 <code>cache-fork</code> 记账，在官方压缩前递上一张纯 Markdown 记忆备忘。
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/ywsldxk/dsh-cerebellum">查看 GitHub 仓库</a>
+        <a class="btn btn-ghost" href="https://github.com/ywsldxk/dsh-cerebellum/releases/tag/v0.8.1">下载 v0.8.1 Release</a>
+        <a class="btn btn-ghost" href="https://github.com/deepseek-ai/deepseek-harness/discussions/17169">官方社区讨论</a>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi">
+          <div class="num">12/24 → 13/24</div>
+          <div class="lbl">通过率（+4.2 pp）</div>
+        </div>
+        <div class="kpi">
+          <div class="num">-17.0%</div>
+          <div class="lbl">总墙钟耗时（省 7.9 h）</div>
+        </div>
+        <div class="kpi">
+          <div class="num">-7.0%</div>
+          <div class="lbl">总 Token（少 50.93M）</div>
+        </div>
+        <div class="kpi">
+          <div class="num">99.76%</div>
+          <div class="lbl">后台 cache-fork 命中</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="how">
+      <h2>为什么不边干活边改前缀？</h2>
+      <p class="sub">
+        DSH 原生压缩在接近窗口上限时保留最近原文并折叠前文，多阶段长任务容易丢失开头约束与踩坑前提。主动改写前缀又会让 KV 缓存失效。Cerebellum 把两件事拆开：
+      </p>
+      <div class="grid-3">
+        <div class="card">
+          <h3>1. tail-handoff · 零改前缀</h3>
+          <p>平时干活不碰主对话前缀一个字节，主对话 KV 提示词缓存保持 98%+，不额外制造 cache miss。</p>
+        </div>
+        <div class="card">
+          <h3>2. cache-fork · 借壳整理</h3>
+          <p>压力接近压缩线（默认 72%）时，后台原样重放主请求前缀与推理档位整理依赖图与因果账本，实测后台缓存命中 99.76%。</p>
+        </div>
+        <div class="card">
+          <h3>3. 纯 Markdown 压缩备忘</h3>
+          <p>官方压缩前（默认 88% 冻结）将锚点卡渲染为纯 Markdown 塞在指令前面，保护关键约束不丢失，0 标记泄漏。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="bench">
+      <h2>Terminal-Bench 4.1 实测对比</h2>
+      <p class="sub">基于 <strong>DeepSeek-V4.1-Flash-1214</strong>（<code>effort=max</code>）最长 24 道上下文题，两组均 24/24 干净完工、0 异常，Token 与费用均已计入全部后台调用与官方压缩。</p>
+      <div class="chart-box">
+        <img src="./benchmarks/tb41-comparison.png" alt="Terminal-Bench 4.1 对比图：DSH + 小脑插件 v0.8.1 对比 DSH 原生基线（DeepSeek-V4.1-Flash-1214）" width="2720" height="1480" />
+      </div>
+      <p class="caption">单套 24 题实测结果，非普适保证；Terminal-Bench-Science 0.1 正在评测中。美元按 DeepSeek 官方价折算（谷价 $0.003/$0.15/$0.60，峰价 $0.006/$0.30/$1.20 每 M）。</p>
+    </section>
+
+    <section id="install">
+      <h2>安装（固定 v0.8.1 提交 SHA）</h2>
+      <p class="sub">推荐使用完整 40 位 commit SHA 安装，以便 DSH 插件管理器识别后续更新。</p>
+      <div class="code-box">
+        <button class="copy-btn" type="button" onclick="copyCmd(this)">复制</button>
+        <code id="install-cmd">pnpm add "git+https://github.com/ywsldxk/dsh-cerebellum.git#3633797c1da9ebbb2aabd4a0727f4b8f543eeda5"</code>
+      </div>
+      <div class="meta-list">
+        <span>兼容：Node ≥ 20 · DSH <code>0.3.0-rc.4</code> / <code>0.4.0-rc.1</code> / <code>0.4.1-alpha.1</code></span>
+        <span>许可：MIT · 零第三方运行时依赖</span>
+        <span>默认关闭：点输入框下方「小脑」开关或输入 <code>/ctxpack on</code> 开启</span>
+        <span>包名：<code>dsh-incremental-context-compress</code></span>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <div>DSH Cerebellum（小脑）· 非官方社区插件（Unofficial, MIT）· AI coding agents 辅助开发</div>
+    <div>
+      <a href="https://github.com/ywsldxk/dsh-cerebellum">GitHub</a> ·
+      <a href="https://github.com/ywsldxk/dsh-cerebellum/blob/main/README.zh.md">中文文档</a> ·
+      <a href="https://ywsldxk.github.io/dsh-plugin-stars/">DSH 插件榜单</a>
+    </div>
+  </footer>
+
+  <script>
+    function copyCmd(btn) {
+      var text = document.getElementById('install-cmd').textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          btn.textContent = '已复制';
+          setTimeout(function () { btn.textContent = '复制'; }, 1600);
+        });
+      }
+    }
+  </script>
+</body>
+</html>
