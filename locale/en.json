@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Hippocampus · cache-friendly memory & tail handoff",
+    "title": "Cerebellum · cache-friendly memory & tail handoff",
     "description": "Background memory curator for long DSH tasks. Off by default — enable per conversation from the composer switch or /ctxpack on. Keeps the main prefix untouched for prompt caching, replays the main prefix and effort in the background via cache-fork, and injects pure-Markdown memory notes before official compaction. Extra background model calls incur API cost. State is stored locally per profile and never mutates native DSH session logs."
   }
 }

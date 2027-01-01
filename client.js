@@ -20,15 +20,15 @@ window.__ModuleLoader__.load({
     const SNAPSHOT_PATH = '/ctxpack/ui/snapshot'
 
     const ZH = {
-      'brand.title': '海马体',
+      'brand.title': '小脑',
       'brand.subtitle': '缓存友好记忆 · 尾注融合 · 依赖与因果回源',
       'action.expand': '展开',
       'action.collapse': '收起',
       'action.refreshNow': '立即整理',
       'action.refreshing': '整理中…',
-      'action.toggleLabel': '开启当前对话的海马体记忆',
+      'action.toggleLabel': '开启当前对话的小脑记忆',
       'status.connecting': '正在读取状态…',
-      'status.connectingDetail': '正在连接海马体记忆引擎',
+      'status.connectingDetail': '正在连接小脑记忆引擎',
       'status.off': '未开启',
       'status.offDetail': '当前对话使用 DSH 原始上下文',
       'status.offSavedDetail': '当前对话使用原始上下文；上次摘要仍保留',
@@ -184,15 +184,15 @@ window.__ModuleLoader__.load({
     }
 
     const EN = {
-      'brand.title': 'Hippocampus',
+      'brand.title': 'Cerebellum',
       'brand.subtitle': 'Cache-friendly memory · tail handoff · causal recall',
       'action.expand': 'Details',
       'action.collapse': 'Hide',
       'action.refreshNow': 'Refresh now',
       'action.refreshing': 'Refreshing…',
-      'action.toggleLabel': 'Enable Hippocampus memory for this conversation',
+      'action.toggleLabel': 'Enable Cerebellum memory for this conversation',
       'status.connecting': 'Reading status…',
-      'status.connectingDetail': 'Connecting to the Hippocampus memory engine',
+      'status.connectingDetail': 'Connecting to the Cerebellum memory engine',
       'status.off': 'Off',
       'status.offDetail': 'This conversation uses the original DSH context',
       'status.offSavedDetail': 'Original context is active; the last summary is kept',

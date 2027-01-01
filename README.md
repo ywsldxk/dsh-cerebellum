@@ -1,10 +1,10 @@
-# Hippocampus (`dsh-incremental-context-compress`)
+# Cerebellum (`dsh-incremental-context-compress`)
 
 A cache-friendly background memory, context compression, and agent memory plugin for long-context tasks in DeepSeek Harness (DSH), built around prompt caching (`tail-handoff` + `cache-fork`). Version `0.8.1`, MIT, zero third-party runtime dependencies.
 
 **[中文说明 (README.zh.md)](./README.zh.md)** · [Install](#install) · [Benchmarks](#benchmarks) · [Config](#configuration)
 
-![Compact Hippocampus switch in the DSH composer dock](./docs/ui/compact-light.png)
+![Compact Cerebellum switch in the DSH composer dock](./docs/ui/compact-light.png)
 
 ## Why I built this
 
@@ -16,7 +16,7 @@ Its native compaction acts a lot like a **Markov assumption**. Around `90%` of t
 
 Simple. Intuitive. Until you hit an A → B → C multi-stage task. Treating recency as importance means a constraint from turn one or a precondition verified in stage A gets smoothed away after a compaction or two. When stage C breaks, the model never thinks to re-check stage A. It just starts guessing.
 
-So I built **Hippocampus** to watch memory in the background without getting in the way.
+So I built **Cerebellum** to watch memory in the background without getting in the way.
 
 Rewriting the prefix eagerly whenever a stage finishes sounds clever on paper. In practice, every rewrite breaks the KV prefix cache, and the extra cache misses eat whatever tokens you saved.
 
@@ -28,7 +28,7 @@ Splitting the two jobs worked much better:
 
 Raw `reasoning` tokens are tossed. Only the final JSON ledger is kept. Native DSH session logs stay untouched.
 
-![Hippocampus detail modal (dark mode)](./docs/ui/floating-dark.png)
+![Cerebellum detail modal (dark mode)](./docs/ui/floating-dark.png)
 
 ## Benchmarks
 
@@ -41,7 +41,7 @@ The 24 longest-context tasks in `TB4.1`, run on `deepseek-flash` (`effort=max`).
     <tr>
       <th align="left">Metric</th>
       <th align="right">DSH Native (off)</th>
-      <th align="right">Hippocampus 0.8.1 (on)</th>
+      <th align="right">Cerebellum 0.8.1 (on)</th>
       <th align="right">Delta</th>
     </tr>
   </thead>
@@ -148,7 +148,7 @@ Out of curiosity, I added up my own real API usage in DSH over the past 3 months
     <tr>
       <th align="left">Metric</th>
       <th align="right">DSH Native (off)</th>
-      <th align="right">Hippocampus 0.8.1 (on)</th>
+      <th align="right">Cerebellum 0.8.1 (on)</th>
       <th align="right">Status</th>
     </tr>
   </thead>
@@ -164,10 +164,10 @@ Out of curiosity, I added up my own real API usage in DSH over the past 3 months
 
 ## Install
 
-From GitHub (pinned to a full 40-char commit SHA so DSH Plugin Manager treats it as updatable — see the [Releases](https://github.com/ywsldxk/dsh-hippocampus/releases/tag/v0.8.1) page for the exact `v0.8.1` SHA):
+From GitHub (pinned to a full 40-char commit SHA so DSH Plugin Manager treats it as updatable — see the [Releases](https://github.com/ywsldxk/dsh-cerebellum/releases/tag/v0.8.1) page for the exact `v0.8.1` SHA):
 
 ```bash
-pnpm add "git+https://github.com/ywsldxk/dsh-hippocampus.git#v0.8.1"
+pnpm add "git+https://github.com/ywsldxk/dsh-cerebellum.git#v0.8.1"
 ```
 
 Or link locally in your DSH profile `package.json`:
@@ -186,7 +186,7 @@ Requires `Node >= 20`. Compatible with DSH `0.3.0-rc.4`, `0.4.0-rc.1`, and `0.4.
 
 Off by default. Nothing runs unless you turn it on.
 
-Click the **Hippocampus** switch below the composer box, or run:
+Click the **Cerebellum** switch below the composer box, or run:
 
 - `/ctxpack on` — enable for the current conversation
 - `/ctxpack off` — disable and switch back to raw DSH context

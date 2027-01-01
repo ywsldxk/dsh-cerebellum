@@ -1,10 +1,10 @@
-# 海马体 · Hippocampus
+# 小脑 · Cerebellum
 
 给 DeepSeek Harness（DSH）做的长任务后台记忆、上下文压缩与提示词缓存优化插件。包名 `dsh-incremental-context-compress`，`0.8.1`，MIT，零第三方依赖。
 
 **[English README](./README.md)** · [安装](#怎么装) · [实测数据](#实测数据) · [配置](#配置)
 
-![DSH 输入框下方的海马体开关](./docs/ui/compact-light.png)
+![DSH 输入框下方的小脑开关](./docs/ui/compact-light.png)
 
 ## 我为什么写这个插件
 
@@ -16,7 +16,7 @@
 
 省事，直觉上也说得通。可一旦遇上 A → B → C 这种跨阶段任务，毛病就露出来了。默认离现在越近越重要，那开头给的硬约束怎么办？A 阶段踩完坑才确认的前提条件怎么办？压过一两次，细节不是被磨平就是直接没了。等到 C 阶段报错，模型根本想不起回头看 A，只能从头瞎试。
 
-海马体干的事其实很简单：替模型管记忆，但不打扰它干活。
+小脑干的事其实很简单：替模型管记忆，但不打扰它干活。
 
 一开始我也想过阶段一收口就主动改前缀折叠，省空间嘛。算完账发现不行——改一次前缀，提示词缓存就废一次，省下的 token 全贴进 cache miss 里了。
 
@@ -28,7 +28,7 @@
 
 后台的思考过程（`reasoning`）直接丢掉，只留最终 JSON。DSH 原生会话日志一笔不改。
 
-![海马体详情弹窗（深色模式）](./docs/ui/floating-dark.png)
+![小脑详情弹窗（深色模式）](./docs/ui/floating-dark.png)
 
 ## 实测数据
 
@@ -41,7 +41,7 @@
     <tr>
       <th align="left">对比项</th>
       <th align="right">DSH 原生（off）</th>
-      <th align="right">海马体 0.8.1（on）</th>
+      <th align="right">小脑 0.8.1（on）</th>
       <th align="right">变化</th>
     </tr>
   </thead>
@@ -148,7 +148,7 @@
     <tr>
       <th align="left">对比项</th>
       <th align="right">DSH 原生（off）</th>
-      <th align="right">海马体 0.8.1（on）</th>
+      <th align="right">小脑 0.8.1（on）</th>
       <th align="right">状态</th>
     </tr>
   </thead>
@@ -164,10 +164,10 @@
 
 ## 怎么装
 
-从 GitHub 装（推荐固定完整 40 位 commit SHA 以便 DSH 插件管理器识别更新，详见 [v0.8.1 Release](https://github.com/ywsldxk/dsh-hippocampus/releases/tag/v0.8.1) 页面给出的 SHA）：
+从 GitHub 装（推荐固定完整 40 位 commit SHA 以便 DSH 插件管理器识别更新，详见 [v0.8.1 Release](https://github.com/ywsldxk/dsh-cerebellum/releases/tag/v0.8.1) 页面给出的 SHA）：
 
 ```bash
-pnpm add "git+https://github.com/ywsldxk/dsh-hippocampus.git#v0.8.1"
+pnpm add "git+https://github.com/ywsldxk/dsh-cerebellum.git#v0.8.1"
 ```
 
 或者本地零拷贝挂载，写进 DSH profile 的 `package.json`：
@@ -186,7 +186,7 @@ pnpm add "git+https://github.com/ywsldxk/dsh-hippocampus.git#v0.8.1"
 
 默认关着，不会背着你调 API。
 
-在需要跑长任务的对话里，点输入框下面那个 **「海马体」** 开关，或者敲命令：
+在需要跑长任务的对话里，点输入框下面那个 **「小脑」** 开关，或者敲命令：
 
 - `/ctxpack on` 开启当前对话
 - `/ctxpack off` 关闭，立刻切回 DSH 原始上下文

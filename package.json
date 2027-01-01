@@ -2,15 +2,15 @@
   "name": "dsh-incremental-context-compress",
   "version": "0.8.1",
   "private": true,
-  "description": "Hippocampus (海马体): cache-friendly background memory, tail-handoff, and context compression plugin for DeepSeek Harness (DSH). Keeps the main prefix intact during normal turns, injects pure-Markdown memory notes before official compaction, tracks task dependencies and causal recall, and adds a compact Web UI switch.",
+  "description": "Cerebellum (小脑): cache-friendly background memory, tail-handoff, and context compression plugin for DeepSeek Harness (DSH). Keeps the main prefix intact during normal turns, injects pure-Markdown memory notes before official compaction, tracks task dependencies and causal recall, and adds a compact Web UI switch.",
   "author": "ywsldxk",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ywsldxk/dsh-hippocampus.git"
+    "url": "git+https://github.com/ywsldxk/dsh-cerebellum.git"
   },
-  "homepage": "https://github.com/ywsldxk/dsh-hippocampus#readme",
+  "homepage": "https://github.com/ywsldxk/dsh-cerebellum#readme",
   "bugs": {
-    "url": "https://github.com/ywsldxk/dsh-hippocampus/issues"
+    "url": "https://github.com/ywsldxk/dsh-cerebellum/issues"
   },
   "type": "module",
   "main": "lib/index.js",
@@ -41,7 +41,7 @@
     "dsh-bundle",
     "deepseek",
     "deepseek-harness",
-    "hippocampus",
+    "cerebellum",
     "context-compression",
     "context-management",
     "prompt-caching",
