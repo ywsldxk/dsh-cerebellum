@@ -34,6 +34,8 @@
 
 ### Terminal-Bench v4.1（24 道最长题，已跑完）
 
+![Terminal-Bench 4.1 小脑插件对比图](./docs/benchmarks/tb41-comparison.png)
+
 选的是基线峰值最大的 24 道长上下文题，统一跑在 `deepseek-flash`（`effort=max`），**两组都 24/24 干净完工，0 异常**。定价按 DeepSeek 官方美元价格算：**谷价 `$0.003 / $0.15 / $0.60` 每 M，峰价 `$0.006 / $0.30 / $1.20` 每 M**（命中 / 未命中 / 输出）。下面把主对话、后台记忆、官方压缩和辅助调用全算在里面：
 
 <table>

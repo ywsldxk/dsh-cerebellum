@@ -34,6 +34,8 @@ Raw `reasoning` tokens are tossed. Only the final JSON ledger is kept. Native DS
 
 ### Terminal-Bench v4.1 (24 longest tasks, completed)
 
+![Terminal-Bench 4.1 comparison chart (Cerebellum vs native DSH)](./docs/benchmarks/tb41-comparison.png)
+
 The 24 longest-context tasks in `TB4.1`, run on `deepseek-flash` (`effort=max`). **Both arms finished 24/24 cleanly with 0 exceptions.** Priced at DeepSeek's official USD rates (**off-peak `$0.003 / $0.15 / $0.60` per 1M**, **peak `$0.006 / $0.30 / $1.20` per 1M** for cache hit / cache miss / output). Totals below include every call (main, background, compaction, and aux):
 
 <table>
